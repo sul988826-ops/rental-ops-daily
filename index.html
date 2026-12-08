@@ -112,6 +112,12 @@
   .key li{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:baseline;padding:16px 0;border-top:1px solid var(--hair)}
   .key li .n{font-size:24px;line-height:1;font-weight:700;color:var(--hana)}
   .key li p{margin:0;font-size:20px;line-height:1.55;color:var(--ink)}
+  .key li.go{cursor:pointer}
+  .key li.go:hover p,.key li.go:focus-visible p{color:var(--hana);text-decoration:underline;text-underline-offset:4px}
+  .key li.go:focus-visible{outline:2px solid var(--hana);outline-offset:2px}
+  .key li .go-l{display:block;margin-top:4px;font-size:13px;font-weight:700;color:var(--hana)}
+  .item.flash{animation:itemFlash 1.6s ease-out}
+  @keyframes itemFlash{0%,35%{box-shadow:0 0 0 3px var(--hana);border-radius:8px}100%{box-shadow:0 0 0 3px transparent}}
 
   /* 발행 목록 */
   .arch{background:var(--white);padding:28px 28px 12px}
@@ -804,8 +810,8 @@ fetch('data/meta.json', {cache: 'no-store'}).then(r => r.json()).then(m => {
   }
 
   function renderIssue(is){
-    const items = (sec) => sec.items.length ? sec.items.map(it => `
-      <article class="item${it.points.length > 1 ? ' fold' : ''}">
+    const items = (sec) => sec.items.length ? sec.items.map((it, j) => `
+      <article class="item${it.points.length > 1 ? ' fold' : ''}" id="a-${esc(sec.id)}-${j}">
         <div class="it-h${picOf(it) ? ' im' : ''}"><h4><a href="${esc(it.sources[0].url)}">${esc(it.headline)}</a></h4>${picOf(it) ? `<a class="thumb" href="${esc(it.sources[0].url)}" tabindex="-1" aria-hidden="true"><img src="${esc(picOf(it))}" alt="" width="120" height="80" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a>` : ''}</div>
         <dl class="pts">${it.points.map((p, i) => `<div${i ? ' class="x"' : ''}><dt>${esc(p.label)}</dt><dd>${hlText(p)}</dd></div>`).join('')}</dl>
         ${it.points.length > 1 ? `<button type="button" class="more-b" aria-expanded="false" data-l="${esc(it.points.slice(1).map(p => p.label).join('·'))} 보기">${esc(it.points.slice(1).map(p => p.label).join('·'))} 보기</button>` : ''}
@@ -816,7 +822,7 @@ fetch('data/meta.json', {cache: 'no-store'}).then(r => r.json()).then(m => {
       <div class="issue-head"><h2 class="num">${esc(dateLabel(is.issue_date))}</h2><span>${esc(label(is))}</span><button type="button" class="prev" data-to="arch-m">지난 호</button></div>
       <section class="key" aria-labelledby="h-key">
         <h3 id="h-key">주요 소식</h3>
-        <ol>${is.key_points.map((k, i) => `<li><span class="n num" aria-hidden="true">${i + 1}</span><p>${esc(k)}</p></li>`).join('')}</ol>
+        <ol>${is.key_points.map((k, i) => `<li data-k="${i}"><span class="n num" aria-hidden="true">${i + 1}</span><p>${esc(k)}</p></li>`).join('')}</ol>
       </section>`;
 
     const first = (is.sections.find(sec => sec.items.length) || is.sections[0] || {}).id;
@@ -852,6 +858,28 @@ fetch('data/meta.json', {cache: 'no-store'}).then(r => r.json()).then(m => {
       const open = b.closest('article').classList.toggle('open');
       b.setAttribute('aria-expanded', open); b.textContent = open ? '접기' : b.dataset.l;
     }));
+    // 주요 소식을 누르면 관련 기사로 이동 (주요 소식 문장과 낱말이 가장 많이 겹치는 기사)
+    const words = (s) => (String(s).match(/[가-힣A-Za-z0-9.%]{2,}/g) || []);
+    const cands = [];
+    is.sections.forEach(sec => sec.items.forEach((it, j) => cands.push({sec: sec.id, id: `a-${sec.id}-${j}`,
+      text: [it.headline, it.org || '', ...it.points.map(p => p.text)].join(' ')})));
+    $('head').querySelectorAll('.key li[data-k]').forEach(li => {
+      const ws = words(is.key_points[+li.dataset.k]);
+      let best = null, top = 0;
+      cands.forEach(c => { const s = ws.filter(w => c.text.includes(w)).length; if (s > top) { top = s; best = c; } });
+      if (!best) return;
+      li.classList.add('go'); li.tabIndex = 0; li.setAttribute('role', 'link');
+      li.querySelector('p').insertAdjacentHTML('beforeend', '<span class="go-l">관련 기사 보기 ›</span>');
+      const go = () => {
+        selectTab(best.sec);
+        const art = $(best.id); if (!art) return;
+        if (art.classList.contains('fold') && !art.classList.contains('open')) art.querySelector('.more-b')?.click();
+        art.scrollIntoView({behavior: 'smooth', block: 'center'});
+        art.classList.remove('flash'); void art.offsetWidth; art.classList.add('flash');
+      };
+      li.addEventListener('click', go);
+      li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
   }
 
   async function showIssue(date){

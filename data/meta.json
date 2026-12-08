@@ -1,14 +1,14 @@
 {
- "id": "sample",
- "name": "팀 데일리",
- "cover_word": "TEAM",
- "description": "팀 맞춤 뉴스와 주요 지표를 평일 오전 8시에 정리합니다. (템플릿 샘플)",
+ "id": "rental-ops-daily",
+ "name": "카렌탈운영팀 Daily Newsletter",
+ "cover_word": "RENT",
+ "description": "장기렌터카·리스 시장과 차량 공급·잔존가치, 규제, 국내외 경제·금융 이슈를 평일 오전 8시에 정리합니다.",
  "frequency_label": "평일 오전 8시",
- "team": "하나캐피탈",
- "news_title": "주요 동향",
+ "team": "하나캐피탈 카렌탈운영팀",
+ "news_title": "렌탈·리스 동향",
  "data_tab": false,
  "telegram": "",
  "send_at": "08:00",
- "web_url": "",
+ "web_url": "https://sul988826-ops.github.io/rental-ops-daily",
  "hub_url": ""
 }

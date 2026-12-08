@@ -13,7 +13,7 @@ news_title: 렌탈·리스 동향
 
 site_url: "https://sul988826-ops.github.io/rental-ops-daily"
 github_repo: "sul988826-ops/rental-ops-daily"
-telegram: ""                   # 텔레그램 공개 채널 주소(예 finance_daily, @ 없이). 텔레그램 연결 단계에서 채움
+telegram: hc_rental_ops_daily        # 텔레그램 공개 채널 주소
 short_url: ""                  # 무료 단축 링크(팀원 안내·QR용)
 data_tab: false                # 추적 탭(확장 시연) 사용 여부
 

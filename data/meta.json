@@ -7,7 +7,7 @@
  "team": "하나캐피탈 카렌탈운영팀",
  "news_title": "렌탈·리스 동향",
  "data_tab": false,
- "telegram": "",
+ "telegram": "hc_rental_ops_daily",
  "send_at": "08:00",
  "web_url": "https://sul988826-ops.github.io/rental-ops-daily",
  "hub_url": ""

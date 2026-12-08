@@ -29,4 +29,4 @@ collection_window: "전일 07:00 ~ 당일 07:00 (KST)"   # 끝 = publish_at의 �
 guardrails:                    # kit/scripts/build.py가 발행 전에 자동 검사
   exclude_terms: [부고]
   banned_phrases: [왜 중요한가, 편집자 메모, 한눈에 보기, 핵심 포인트, 게임체인저, 획기적, 혁신적, 눈길, 해요, 에요, 어요, "!", 대외비]
-  max_items: 8
+  max_items: 12
